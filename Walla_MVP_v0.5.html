@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#9B2226" />
+  <title>וואלה, הייתי משלם על זה | MVP v0.5</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Frank Ruhl Libre (Vintage Serif) & Heebo (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              DEFAULT: '#FAF3E0',
+              deep: '#F5EBCD',
+              card: '#FFFDF7',
+              blush: '#F2E0D5',
+            },
+            crimson: {
+              DEFAULT: '#9B2226',
+              bright: '#AE2012',
+              dark: '#7A191C',
+              brick: '#BB3E03',
+            },
+            espresso: {
+              DEFAULT: '#241A18',
+              muted: '#6B5752',
+            }
+          },
+          fontFamily: {
+            serif: ['"Frank Ruhl Libre"', 'serif'],
+            sans: ['"Heebo"', 'sans-serif'],
+          },
+          boxShadow: {
+            'vintage-red': '4px 4px 0px #8B1E24',
+            'vintage-dark': '4px 4px 0px #241A18',
+            'vintage-sm': '2px 2px 0px #241A18',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle vintage paper grain using pure CSS radial dots (no images) */
+    body {
+      background-color: #FAF3E0;
+      background-image:
+        radial-gradient(#241A18 0.45px, transparent 0.45px),
+        radial-gradient(#9B2226 0.35px, #FAF3E0 0.35px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #241A18;
+      font-family: 'Heebo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .paper-sheet {
+      background: rgba(250, 243, 224, 0.92);
+      min-height: 100vh;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    .vintage-card {
+      background-color: #FFFDF7;
+      border: 2px solid #241A18;
+      box-shadow: 4px 4px 0px #8B1E24;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .vintage-card:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 6px 6px 0px #8B1E24;
+    }
+
+    .vintage-card-dark {
+      background-color: #FFFDF7;
+      border: 2px solid #241A18;
+      box-shadow: 4px 4px 0px #241A18;
+    }
+
+    .vintage-btn-primary {
+      background-color: #9B2226;
+      color: #FFFDF7;
+      border: 2px solid #241A18;
+      box-shadow: 3px 3px 0px #241A18;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .vintage-btn-primary:hover {
+      background-color: #AE2012;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #241A18;
+    }
+
+    .vintage-btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #241A18;
+    }
+
+    .vintage-btn-secondary {
+      background-color: #FFFDF7;
+      color: #241A18;
+      border: 2px solid #241A18;
+      box-shadow: 3px 3px 0px #9B2226;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .vintage-btn-secondary:hover {
+      background-color: #F2E0D5;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #9B2226;
+    }
+
+    .vintage-btn-secondary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #9B2226;
+    }
+
+    .ticket-divider {
+      border-top: 2px dashed #C7B2A6;
+    }
+
+    .editorial-frame {
+      border: 2px solid #241A18;
+      outline: 2px solid #9B2226;
+      outline-offset: -7px;
+      background-color: #FFFDF7;
+      box-shadow: 6px 6px 0px #241A18;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5EBCD;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9B2226;
+      border-radius: 9999px;
+      border: 2px solid #F5EBCD;
+    }
+
+    /* Modal / Bottom Sheet entrance */
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes slideUpSheet {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-sheet {
+      animation: slideUpSheet 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @media (min-width: 640px) {
+      .animate-sheet {
+        animation: popIn 0.18s ease-out forwards;
+      }
+    }
+
+    /* Safe area for mobile bottom navigation */
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-sheet flex flex-col pb-24 md:pb-0">
+
+    <!-- Top Vintage Editorial Ribbon -->
+    <div class="bg-crimson text-cream-card border-b-2 border-espresso py-1.5 px-3 text-center text-[11px] sm:text-sm font-semibold tracking-wide">
+      ✦ מהדורת MVP v0.5 — משימות לפי דרישה בתשלום · תל אביב, גבעתיים ורמת גן ✦
+    </div>
+
+    <!-- Header & Desktop Navigation -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-sm border-b-2 border-espresso">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+        <!-- Logo Badge -->
+        <button id="brandBtn" class="flex items-center gap-2.5 sm:gap-3 text-right group focus:outline-none min-w-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-crimson border-2 border-espresso shadow-vintage-sm flex items-center justify-center text-cream-card font-serif font-black text-xl sm:text-2xl shrink-0 group-hover:bg-crimson-bright transition-colors">
+            ו׳
+          </div>
+          <div class="truncate">
+            <div class="font-serif font-black text-lg sm:text-2xl leading-none text-espresso truncate">
+              וואלה, הייתי משלם על זה
+            </div>
+            <div class="text-[11px] sm:text-xs text-espresso-muted font-medium mt-0.5 truncate">
+              פלטפורמת משימות מהירות בתשלום · v0.5
+            </div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav & User Switcher -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <nav class="hidden md:flex items-center gap-1.5 bg-cream-deep p-1 rounded-xl border-2 border-espresso" aria-label="ניווט ראשי">
+            <button data-nav="home" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all">
+              בית
+            </button>
+            <button data-nav="board" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all">
+              לוח משימות
+            </button>
+            <button data-nav="post" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all">
+              פרסם משימה
+            </button>
+            <button data-nav="ai" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-1">
+              <span>✦</span>
+              <span>חסוך עם AI</span>
+            </button>
+          </nav>
+
+          <!-- Demo User Switcher -->
+          <div class="flex items-center gap-1.5 bg-cream-card px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl border-2 border-espresso shadow-vintage-sm">
+            <span class="hidden sm:inline text-xs font-bold text-espresso-muted">פרופיל:</span>
+            <select id="userSwitcher" aria-label="החלף משתמש דמו" class="bg-transparent text-xs sm:text-sm font-bold text-crimson focus:outline-none cursor-pointer">
+              <option value="עלמה">עלמה</option>
+              <option value="אלי">אלי</option>
+              <option value="נועה">נועה</option>
+              <option value="רוני">רוני</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-8">
+
+      <!-- VIEW 1: HOME / HERO -->
+      <section id="view-home" class="space-y-6 sm:space-y-8">
+        <!-- Pure Typographic Vintage Hero -->
+        <div class="editorial-frame rounded-2xl p-5 sm:p-10 md:p-12 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream-blush border border-crimson text-crimson font-bold text-xs sm:text-sm mb-4">
+            <span>★</span>
+            <span>שוק משימות לפי דרישה</span>
+            <span>★</span>
+          </div>
+
+          <h1 class="font-serif font-black text-3xl sm:text-5xl md:text-6xl text-espresso leading-tight max-w-3xl mx-auto">
+            המשימה שלך,
+            <span class="text-crimson underline decoration-4 decoration-crimson-brick/40 underline-offset-8">הביצוע שלנו.</span>
+          </h1>
+
+          <p class="mt-4 text-sm sm:text-lg text-espresso-muted max-w-2xl mx-auto leading-relaxed">
+            צריכים שמישהו יאסוף חבילה, ירכיב רהיט, יסגור פינה בדיגיטל או יארגן את הבית?
+            העלו משימה, קבלו הצעות וצאו לדרך — או בצעו משימות והרוויחו כסף בזמן שלכם.
+          </p>
+
+          <!-- Prominent Dual Action Cards -->
+          <div class="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 max-w-2xl mx-auto">
+            <button onclick="navigate('post')" class="vintage-btn-primary rounded-2xl p-4 sm:p-6 text-right flex items-center justify-between gap-3 group w-full">
+              <div>
+                <div class="text-[11px] font-bold text-cream-blush uppercase tracking-wider mb-0.5">מצב מזמין</div>
+                <div class="font-serif font-black text-2xl sm:text-3xl leading-tight">צריך ביצוע</div>
+                <div class="text-xs sm:text-sm text-cream-card/90 mt-1">העלה משימה וקבל הצעות מחיר</div>
+              </div>
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-cream-card/15 border border-cream-card/40 flex items-center justify-center text-2xl font-bold shrink-0 group-hover:scale-105 transition-transform">
+                +
+              </div>
+            </button>
+
+            <button onclick="navigate('board')" class="vintage-btn-secondary rounded-2xl p-4 sm:p-6 text-right flex items-center justify-between gap-3 group w-full">
+              <div>
+                <div class="text-[11px] font-bold text-crimson uppercase tracking-wider mb-0.5">מצב מבצע</div>
+                <div class="font-serif font-black text-2xl sm:text-3xl text-espresso leading-tight">רוצה להרוויח</div>
+                <div class="text-xs sm:text-sm text-espresso-muted mt-1">כנס ללוח המשימות הפעילות</div>
+              </div>
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-cream-blush border border-crimson flex items-center justify-center text-crimson text-2xl font-bold shrink-0 group-hover:-translate-x-1 transition-transform">
+                ←
+              </div>
+            </button>
+          </div>
+
+          <!-- Quick AI Promo Banner -->
+          <div class="mt-5 max-w-2xl mx-auto">
+            <button onclick="navigate('ai')" class="w-full py-3 px-4 rounded-xl bg-cream-deep border-2 border-espresso hover:bg-cream-blush transition-colors flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-espresso">
+              <span class="text-crimson text-base">✦</span>
+              <span>לא בטוח שצריך לשלם? תן ל-AI להסביר לך איך לעשות לבד ולחסוך כסף</span>
+              <span class="text-crimson">←</span>
+            </button>
+          </div>
+
+          <!-- Editorial Stats Strip -->
+          <div class="mt-8 pt-5 border-t-2 border-dashed border-espresso/20 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-12 text-center">
+            <div>
+              <div id="statOpenTasks" class="font-serif font-black text-2xl sm:text-3xl text-crimson">0</div>
+              <div class="text-[11px] sm:text-xs font-bold text-espresso-muted">משימות פתוחות</div>
+            </div>
+            <div class="hidden sm:block h-8 w-px bg-espresso/20"></div>
+            <div>
+              <div id="statTotalApps" class="font-serif font-black text-2xl sm:text-3xl text-espresso">0</div>
+              <div class="text-[11px] sm:text-xs font-bold text-espresso-muted">הצעות ביצוע</div>
+            </div>
+            <div class="hidden sm:block h-8 w-px bg-espresso/20"></div>
+            <div>
+              <div class="font-serif font-black text-2xl sm:text-3xl text-crimson-brick">4</div>
+              <div class="text-[11px] sm:text-xs font-bold text-espresso-muted">קטגוריות שירות</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Pilot Categories Summary -->
+        <div>
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="font-serif font-black text-2xl sm:text-3xl text-espresso">
+              תחומי השירות המובילים
+            </h2>
+            <span class="text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-cream-deep border border-espresso text-espresso-muted">
+              לסינון מהיר
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4" id="categoriesGrid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TASKS BOARD -->
+      <section id="view-board" class="hidden space-y-5 sm:space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b-2 border-espresso pb-3.5">
+          <div>
+            <span class="text-xs font-bold text-crimson uppercase tracking-wider">משימות פעילות לביצוע</span>
+            <h1 class="font-serif font-black text-3xl sm:text-4xl text-espresso mt-0.5">לוח המשימות</h1>
+          </div>
+          <button onclick="navigate('post')" class="vintage-btn-primary px-4 py-2.5 rounded-xl text-sm font-bold self-start sm:self-auto">
+            + פרסם משימה חדשה
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="vintage-card-dark rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label for="filterSearch" class="block text-xs font-bold text-espresso-muted mb-1">חיפוש חופשי</label>
+            <input id="filterSearch" type="text" placeholder="למשל: איקאה, מדף, מדפסת, חבילה..."
+              class="w-full px-3 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson" />
+          </div>
+
+          <div>
+            <label for="filterCategory" class="block text-xs font-bold text-espresso-muted mb-1">קטגוריה</label>
+            <select id="filterCategory"
+              class="w-full px-3 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-medium focus:outline-none focus:border-crimson">
+              <option value="">כל הקטגוריות</option>
+              <option value="סידורים ומשלוחים">סידורים ומשלוחים</option>
+              <option value="סידור וארגון">סידור וארגון</option>
+              <option value="עזרה דיגיטלית">עזרה דיגיטלית</option>
+              <option value="הרכבה פשוטה">הרכבה פשוטה</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterArea" class="block text-xs font-bold text-espresso-muted mb-1">אזור</label>
+            <select id="filterArea"
+              class="w-full px-3 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-medium focus:outline-none focus:border-crimson">
+              <option value="">כל האזורים</option>
+              <option value="תל אביב">תל אביב</option>
+              <option value="גבעתיים">גבעתיים</option>
+              <option value="רמת גן">רמת גן</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterBudget" class="block text-xs font-bold text-espresso-muted mb-1">תקציב מקסימלי (₪)</label>
+            <div class="flex items-center gap-2">
+              <input id="filterBudget" type="number" min="0" step="10" placeholder="למשל 200"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson" />
+              <button id="clearFiltersBtn" title="איפוס סינון"
+                class="px-3 py-2.5 rounded-xl bg-cream-blush border-2 border-espresso text-xs font-bold text-crimson hover:bg-crimson hover:text-cream-card transition-colors shrink-0">
+                נקה
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Count -->
+        <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-espresso-muted">
+          <div id="boardCount">מציג 0 משימות</div>
+          <div>פרופיל פעיל: <strong id="activeUserLabel" class="text-crimson">עלמה</strong></div>
+        </div>
+
+        <!-- Tasks Grid -->
+        <div id="tasksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 3: POST TASK -->
+      <section id="view-post" class="hidden space-y-5 sm:space-y-6">
+        <div class="border-b-2 border-espresso pb-3.5">
+          <span class="text-xs font-bold text-crimson uppercase tracking-wider">יצירת משימה חדשה</span>
+          <h1 class="font-serif font-black text-3xl sm:text-4xl text-espresso mt-0.5">פרסום משימה ללוח</h1>
+          <p class="text-xs sm:text-sm text-espresso-muted mt-1">הגדירו תקציב ודדליין וקבלו הצעות ביצוע מהירות.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Form -->
+          <form id="postTaskForm" class="lg:col-span-7 vintage-card-dark rounded-2xl p-4 sm:p-7 space-y-4">
+            <div>
+              <label for="taskTitle" class="block text-sm font-bold text-espresso mb-1">כותרת המשימה *</label>
+              <input id="taskTitle" required maxlength="70" type="text"
+                placeholder="למשל: הרכבת כוננית ספרים קטנה מאיקאה"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="taskCategory" class="block text-sm font-bold text-espresso mb-1">קטגוריה *</label>
+                <select id="taskCategory" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-medium focus:outline-none focus:border-crimson">
+                  <option value="סידורים ומשלוחים">סידורים ומשלוחים</option>
+                  <option value="סידור וארגון">סידור וארגון</option>
+                  <option value="עזרה דיגיטלית">עזרה דיגיטלית</option>
+                  <option value="הרכבה פשוטה">הרכבה פשוטה</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="taskArea" class="block text-sm font-bold text-espresso mb-1">אזור *</label>
+                <select id="taskArea" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-medium focus:outline-none focus:border-crimson">
+                  <option value="תל אביב">תל אביב</option>
+                  <option value="גבעתיים">גבעתיים</option>
+                  <option value="רמת גן">רמת גן</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="taskTime" class="block text-sm font-bold text-espresso mb-1">זמן / דדליין *</label>
+                <input id="taskTime" required type="text" placeholder="למשל: מחר אחה״צ, 16:00-19:00"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson" />
+              </div>
+
+              <div>
+                <label for="taskBudget" class="block text-sm font-bold text-espresso mb-1">תקציב מוצע (₪) *</label>
+                <input id="taskBudget" required type="number" min="20" max="2000" step="5" value="120"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-bold text-crimson focus:outline-none focus:border-crimson" />
+              </div>
+            </div>
+
+            <div>
+              <label for="taskDesc" class="block text-sm font-bold text-espresso mb-1">תיאור המשימה *</label>
+              <textarea id="taskDesc" required rows="4"
+                placeholder="פרטו בקצרה מה נדרש לבצע, כלים מיוחדים, קומה/חניה ודגשים חשובים..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson resize-none"></textarea>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
+              <button type="submit" class="vintage-btn-primary px-6 py-3 rounded-xl font-bold text-base">
+                פרסם משימה ללוח
+              </button>
+              <button type="button" id="postAskAiBtn" class="vintage-btn-secondary px-4 py-3 rounded-xl font-bold text-sm text-crimson border-crimson flex items-center justify-center gap-1.5">
+                <span>✦</span>
+                <span>לפני שמשלמים — הסבר AI לביצוע עצמי</span>
+              </button>
+              <button type="button" onclick="navigate('board')" class="px-4 py-2.5 rounded-xl font-bold text-sm text-espresso-muted hover:text-espresso underline text-center">
+                ביטול וחזרה ללוח
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Ticket Preview -->
+          <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-serif font-bold text-xl text-espresso">תצוגה מקדימה לכרטיסייה</h2>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-cream-blush border border-crimson text-crimson">חי</span>
+            </div>
+            <div id="livePreviewContainer">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: DEDICATED AI DIY SAVER TAB -->
+      <section id="view-ai" class="hidden space-y-5 sm:space-y-6">
+        <div class="border-b-2 border-espresso pb-3.5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-crimson uppercase tracking-wider">
+              <span>✦</span> מנוע חיסכון חכם (DIY Copilot)
+            </span>
+            <h1 class="font-serif font-black text-3xl sm:text-4xl text-espresso mt-0.5">חסוך עם AI — בצע לבד</h1>
+            <p class="text-xs sm:text-sm text-espresso-muted mt-1">
+              הקלידו משימה שאתם שוקלים לשלם עליה, וקבלו תוכנית פעולה מעשית, כלים נדרשים והערכת חיסכון כספי.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button type="button" onclick="toggleApiSettings()" id="apiStatusBadge"
+              class="px-3.5 py-2 rounded-xl border-2 border-espresso bg-cream-deep text-xs font-bold flex items-center gap-1.5 hover:bg-cream-blush transition-colors shadow-vintage-sm">
+              <span id="apiStatusDot" class="w-2.5 h-2.5 rounded-full bg-espresso-muted inline-block"></span>
+              <span id="apiStatusText">הגדר מפתח Gemini API</span>
+            </button>
+            <button onclick="navigate('post')" class="vintage-btn-secondary px-4 py-2 rounded-xl text-xs font-bold">
+              פרסם משימה ←
+            </button>
+          </div>
+        </div>
+
+        <!-- Secure API Key Settings Panel (localStorage only, never hardcoded) -->
+        <div id="apiSettingsPanel" class="hidden vintage-card-dark rounded-2xl p-4 sm:p-5 bg-cream-deep">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-serif font-black text-lg text-espresso">חיבור מאובטח ל-Gemini API</h2>
+              <p class="text-xs text-espresso-muted">
+                המפתח נשמר אך ורק מקומית בדפדפן שלך (<code>localStorage</code>) ואינו חשוף בקוד המקור.
+              </p>
+            </div>
+            <button type="button" onclick="toggleApiSettings()" class="text-xs font-bold text-espresso-muted hover:text-espresso underline self-start sm:self-auto">
+              סגור
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+            <input id="apiKeyInput" type="password" autocomplete="off"
+              placeholder="הדביקי כאן מפתח Gemini API (מתחיל ב-AIza...)"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-card border-2 border-espresso text-sm focus:outline-none focus:border-crimson" />
+            <button type="button" onclick="saveApiKey()" class="vintage-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold shrink-0">
+              שמור והפעל
+            </button>
+            <button type="button" onclick="clearApiKey()" class="px-4 py-2.5 rounded-xl bg-cream-blush border-2 border-espresso text-xs font-bold text-crimson hover:bg-crimson hover:text-cream-card transition-colors shrink-0">
+              מחק מפתח
+            </button>
+          </div>
+
+          <div id="apiKeyFeedback" class="mt-2.5 text-xs font-bold text-espresso-muted"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+          <!-- AI Input Form -->
+          <form id="aiStandaloneForm" class="lg:col-span-5 vintage-card-dark rounded-2xl p-4 sm:p-6 space-y-4">
+            <div>
+              <label for="aiTaskTitle" class="block text-sm font-bold text-espresso mb-1">איזו משימה תרצו לבצע לבד? *</label>
+              <input id="aiTaskTitle" required type="text"
+                placeholder="למשל: הרכבת ארון 2 דלתות, חיבור מדפסת..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="aiTaskCategory" class="block text-sm font-bold text-espresso mb-1">קטגוריה</label>
+                <select id="aiTaskCategory"
+                  class="w-full px-3 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-medium focus:outline-none focus:border-crimson">
+                  <option value="הרכבה פשוטה">הרכבה פשוטה</option>
+                  <option value="עזרה דיגיטלית">עזרה דיגיטלית</option>
+                  <option value="סידור וארגון">סידור וארגון</option>
+                  <option value="סידורים ומשלוחים">סידורים ומשלוחים</option>
+                </select>
+              </div>
+              <div>
+                <label for="aiTaskBudget" class="block text-sm font-bold text-espresso mb-1">חיסכון משוער (₪)</label>
+                <input id="aiTaskBudget" type="number" min="20" max="5000" step="10" value="150"
+                  class="w-full px-3 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm font-bold text-crimson focus:outline-none focus:border-crimson" />
+              </div>
+            </div>
+
+            <div>
+              <label for="aiTaskDesc" class="block text-sm font-bold text-espresso mb-1">פרטים נוספים (אופציונלי)</label>
+              <textarea id="aiTaskDesc" rows="3"
+                placeholder="סוג קיר, כלים שכבר יש בבית, דגם מוצר..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson resize-none"></textarea>
+            </div>
+
+            <button type="submit" id="aiStandaloneSubmit" class="w-full vintage-btn-primary px-5 py-3 rounded-xl font-bold text-base flex items-center justify-center gap-2">
+              <span>✦</span>
+              <span>בנה לי מדריך לחיסכון</span>
+            </button>
+
+            <!-- Quick Example Chips -->
+            <div class="pt-3 ticket-divider">
+              <div class="text-xs font-bold text-espresso-muted mb-2">דוגמאות מהירות:</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillAiExample('הרכבת כוננית מדפים מאיקאה', 'הרכבה פשוטה', 140)"
+                  class="px-2.5 py-1.5 rounded-lg bg-cream-deep border border-espresso text-xs font-bold hover:bg-cream-blush">
+                  כוננית איקאה (₪140)
+                </button>
+                <button type="button" onclick="fillAiExample('חיבור מדפסת אלחוטית ל-Wi-Fi', 'עזרה דיגיטלית', 120)"
+                  class="px-2.5 py-1.5 rounded-lg bg-cream-deep border border-espresso text-xs font-bold hover:bg-cream-blush">
+                  מדפסת אלחוטית (₪120)
+                </button>
+                <button type="button" onclick="fillAiExample('סידור ומיון ארון בגדים עונתי', 'סידור וארגון', 220)"
+                  class="px-2.5 py-1.5 rounded-lg bg-cream-deep border border-espresso text-xs font-bold hover:bg-cream-blush">
+                  סידור ארון (₪220)
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- AI Output Area -->
+          <div id="aiStandaloneResult" class="lg:col-span-7">
+            <div class="vintage-card-dark rounded-2xl p-6 sm:p-8 text-center space-y-3">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-cream-blush border-2 border-crimson flex items-center justify-center text-crimson font-serif font-black text-3xl">
+                ✦
+              </div>
+              <h2 class="font-serif font-black text-2xl text-espresso">המדריך האישי שלך יופיע כאן</h2>
+              <p class="text-sm text-espresso-muted max-w-md mx-auto">
+                נחשב עבורך כמה כסף אפשר לחסוך, מה רמת הקושי, אילו כלים צריך, וניתן שלבי ביצוע ממוספרים עם אזהרת בטיחות ברורה.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 border-t-2 border-espresso bg-cream-deep py-5 px-4">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-espresso-muted">
+        <div class="font-serif font-bold text-espresso">
+          וואלה, הייתי משלם על זה — פלטפורמת משימות מהירות בתשלום (MVP v0.5)
+        </div>
+        <div class="flex items-center gap-4">
+          <span>נתוני הדמו נשמרים מקומית במכשיר</span>
+          <button id="resetDemoBtn" class="text-crimson font-bold hover:underline">
+            אפס נתונים
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Fixed Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-cream-card/98 backdrop-blur-md border-t-2 border-espresso safe-bottom" aria-label="ניווט מובייל">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5 pb-1">
+      <button data-nav="home" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <span class="text-lg leading-none mb-1">⌂</span>
+        <span>בית</span>
+      </button>
+      <button data-nav="board" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <span class="text-lg leading-none mb-1">▤</span>
+        <span>משימות</span>
+      </button>
+      <button data-nav="post" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <span class="text-lg leading-none mb-1">＋</span>
+        <span>פרסם</span>
+      </button>
+      <button data-nav="ai" class="mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all">
+        <span class="text-lg leading-none mb-1">✦</span>
+        <span>חסוך AI</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Task Details Modal (Bottom Sheet on Mobile) -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-espresso/60 backdrop-blur-[2px]">
+    <div id="taskModalContent" class="vintage-card-dark rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto p-5 sm:p-7 animate-sheet relative border-b-0 sm:border-b-2">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- AI DIY Guide Modal (Bottom Sheet on Mobile) -->
+  <div id="aiModal" class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center sm:p-4 bg-espresso/65 backdrop-blur-[2px]">
+    <div class="vintage-card-dark rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto p-5 sm:p-7 animate-sheet relative border-b-0 sm:border-b-2">
+      <div class="w-10 h-1.5 rounded-full bg-espresso/25 mx-auto mb-3 sm:hidden"></div>
+      <button onclick="closeAiModal()" aria-label="סגור מדריך AI"
+        class="absolute top-4 left-4 w-9 h-9 rounded-lg bg-cream-deep border-2 border-espresso font-bold text-espresso hover:bg-crimson hover:text-cream-card transition-colors">
+        ✕
+      </button>
+      <div id="aiModalContent">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden bg-espresso text-cream-card border-2 border-crimson shadow-vintage-red px-5 py-3 rounded-xl text-sm font-bold whitespace-nowrap max-w-[92vw] truncate">
+    הודעה
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'walla_business_v05_state';
+    const API_KEY_STORAGE = 'walla_gemini_api_key_v05';
+
+    const CATEGORIES = [
+      {
+        name: 'סידורים ומשלוחים',
+        code: '01',
+        desc: 'איסוף חבילות, קניות קטנות, העברת ציוד והמתנה לשליח.'
+      },
+      {
+        name: 'סידור וארגון',
+        code: '02',
+        desc: 'ארגון ארון, מיון מחסן, סידור משרד ביתי ואריזה לפני מעבר.'
+      },
+      {
+        name: 'עזרה דיגיטלית',
+        code: '03',
+        desc: 'הגדרת ראוטר, חיבור מדפסת, גיבוי תמונות וסיוע במחשב או נייד.'
+      },
+      {
+        name: 'הרכבה פשוטה',
+        code: '04',
+        desc: 'הרכבת רהיטי איקאה, תליית מדף או וילון, חיזוק ברגים והתקנות קלות.'
+      }
+    ];
+
+    const DEFAULT_TASKS = [
+      {
+        id: 't-101',
+        title: 'הרכבת כוננית ספרים קטנה מאיקאה',
+        category: 'הרכבה פשוטה',
+        area: 'גבעתיים',
+        time: 'מחר, 17:00-19:30',
+        budget: 140,
+        requester: 'עלמה',
+        status: 'open',
+        createdAt: 'לפני שעתיים',
+        description: 'כוננית מדפים סטנדרטית ארוזה בקרטון. יתרון למבצע שמביא מברגה קטנה. קומה 2 עם מעלית ליד כצנלסון.'
+      },
+      {
+        id: 't-102',
+        title: 'איסוף 2 חבילות מנקודת מסירה והבאה לדירה',
+        category: 'סידורים ומשלוחים',
+        area: 'רמת גן',
+        time: 'היום עד 20:00',
+        budget: 65,
+        requester: 'אלי',
+        status: 'open',
+        createdAt: 'לפני 3 שעות',
+        description: 'שתי חבילות קלות מרחוב ביאליק לדירה ברחוב קריניצי (כ-10 דקות הליכה). קוד איסוף מוכן לשליחה.'
+      },
+      {
+        id: 't-103',
+        title: 'חיבור מדפסת אלחוטית והגדרת Wi-Fi מחדש',
+        category: 'עזרה דיגיטלית',
+        area: 'תל אביב',
+        time: 'יום שישי בבוקר',
+        budget: 120,
+        requester: 'נועה',
+        status: 'open',
+        createdAt: 'לפני 5 שעות',
+        description: 'לאחר החלפת ספק אינטרנט המדפסת והמחשב הנייד לא מסונכרנים. דרוש טיפול מהיר בהגדרות.'
+      },
+      {
+        id: 't-104',
+        title: 'סידור ומיון ארון בגדים עונתי',
+        category: 'סידור וארגון',
+        area: 'גבעתיים',
+        time: 'סוף השבוע הקרוב',
+        budget: 220,
+        requester: 'רוני',
+        status: 'open',
+        createdAt: 'אתמול',
+        description: 'העברת בגדי קיץ לארגזי אחסון למעלה וסידור מדפי חורף בצורה נוחה. הערכה: כשעתיים עבודה.'
+      },
+      {
+        id: 't-105',
+        title: 'תליית שתי תמונות קלות ולוח שעם',
+        category: 'הרכבה פשוטה',
+        area: 'תל אביב',
+        time: 'גמיש השבוע',
+        budget: 110,
+        requester: 'עלמה',
+        status: 'assigned',
+        createdAt: 'אתמול',
+        description: 'שני קירות גבס וקיר בטון אחד. נדרש פלס ומברגה/מקדחה. ברגים ודיבלים כבר נקנו מראש.'
+      },
+      {
+        id: 't-106',
+        title: 'גיבוי תמונות מהטלפון לכונן חיצוני',
+        category: 'עזרה דיגיטלית',
+        area: 'רמת גן',
+        time: 'שבוע הבא, ערב',
+        budget: 95,
+        requester: 'אלי',
+        status: 'open',
+        createdAt: 'לפני יומיים',
+        description: 'אחסון הטלפון מלא. דרושה העברה מסודרת של כל התמונות והסרטונים לתיקיות לפי שנה.'
+      }
+    ];
+
+    const DEFAULT_APPLICATIONS = [
+      {
+        id: 'a-1',
+        taskId: 't-105',
+        applicant: 'רוני',
+        note: 'מגיע עם מקדחה, פלס וניסיון בקירות גבס. פנוי מחר בערב.',
+        status: 'accepted',
+        createdAt: 'אתמול'
+      },
+      {
+        id: 'a-2',
+        taskId: 't-101',
+        applicant: 'אלי',
+        note: 'הרכבתי כבר כמה כונניות כאלה, אביא מברגה ואסיים תוך פחות משעה.',
+        status: 'pending',
+        createdAt: 'לפני שעה'
+      }
+    ];
+
+    let state = loadState();
+    let currentView = 'home';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tasks)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage', e);
+      }
+      return {
+        activeUser: 'עלמה',
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        applications: JSON.parse(JSON.stringify(DEFAULT_APPLICATIONS))
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save localStorage', e);
+      }
+    }
+
+    function getApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateApiStatusUi() {
+      const key = getApiKey();
+      const dot = document.getElementById('apiStatusDot');
+      const txt = document.getElementById('apiStatusText');
+      const feedback = document.getElementById('apiKeyFeedback');
+      const input = document.getElementById('apiKeyInput');
+
+      if (!dot || !txt) return;
+
+      if (key) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-green-600 inline-block';
+        txt.textContent = 'מפתח Gemini מוגדר';
+        if (input) input.value = key;
+        if (feedback) feedback.textContent = '✓ מפתח שמור מקומית במכשיר. הרצת מדריך AI תנסה להתחבר ישירות ל-Gemini.';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-espresso-muted inline-block';
+        txt.textContent = 'הגדר מפתח Gemini API';
+        if (input) input.value = '';
+        if (feedback) feedback.textContent = 'לא מוגדר מפתח כרגע — המערכת תעבוד במצב גיבוי חכם מקומי.';
+      }
+    }
+
+    function toggleApiSettings() {
+      const panel = document.getElementById('apiSettingsPanel');
+      panel.classList.toggle('hidden');
+      updateApiStatusUi();
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('הדביקי מפתח API לפני השמירה');
+        return;
+      }
+      try {
+        localStorage.setItem(API_KEY_STORAGE, val);
+      } catch (e) {
+        showToast('שגיאה בשמירה בדפדפן');
+        return;
+      }
+      updateApiStatusUi();
+      showToast('מפתח Gemini API נשמר מקומית!');
+    }
+
+    function clearApiKey() {
+      try {
+        localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+      updateApiStatusUi();
+      showToast('המפתח נמחק מהדפדפן.');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function navigate(view) {
+      currentView = view;
+      ['home', 'board', 'post', 'ai'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        if (active) {
+          btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all bg-crimson text-cream-card shadow-vintage-sm border border-espresso flex items-center gap-1';
+        } else {
+          btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all text-espresso hover:bg-cream-blush flex items-center gap-1';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        if (active) {
+          btn.className = 'mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all bg-crimson text-cream-card border-2 border-espresso shadow-vintage-sm';
+        } else {
+          btn.className = 'mobile-nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition-all text-espresso-muted hover:text-espresso';
+        }
+      });
+
+      if (view === 'home') renderHome();
+      if (view === 'board') renderBoard();
+      if (view === 'post') renderLivePreview();
+      if (view === 'ai') updateApiStatusUi();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function statusBadgeHtml(status) {
+      if (status === 'assigned') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-cream-blush text-crimson-brick border border-crimson-brick">בביצוע</span>`;
+      }
+      if (status === 'completed') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-espresso text-cream-card">הושלמה</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-cream-deep text-espresso border border-espresso">פתוחה</span>`;
+    }
+
+    function buildTaskCardHtml(task, isPreview = false) {
+      const appsCount = isPreview ? 0 : state.applications.filter(a => a.taskId === task.id).length;
+      const isMine = !isPreview && task.requester === state.activeUser;
+
+      return `
+        <article class="vintage-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between h-full">
+          <div>
+            <!-- Top Row: Category & Price Tag -->
+            <div class="flex items-start justify-between gap-2.5 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-cream-blush text-crimson border border-crimson/40">
+                  ${escapeHtml(task.category)}
+                </span>
+                ${statusBadgeHtml(task.status || 'open')}
+              </div>
+
+              <div class="shrink-0 px-3 py-1 rounded-xl bg-crimson text-cream-card border-2 border-espresso shadow-vintage-sm font-serif font-black text-lg leading-none">
+                ₪${escapeHtml(task.budget)}
+              </div>
+            </div>
+
+            <!-- Title & Description -->
+            <h3 class="font-serif font-black text-xl text-espresso leading-snug mb-1.5">
+              ${escapeHtml(task.title || 'כותרת המשימה תופיע כאן...')}
+            </h3>
+            <p class="text-sm text-espresso-muted leading-relaxed line-clamp-3">
+              ${escapeHtml(task.description || 'תיאור המשימה שתקלידו יופיע כאן בתצוגה המקדימה של הכרטיסייה.')}
+            </p>
+          </div>
+
+          <!-- Ticket Divider & Metadata -->
+          <div class="mt-4 pt-3 ticket-divider space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-espresso-muted">
+              <span>אזור: <strong class="text-espresso">${escapeHtml(task.area)}</strong></span>
+              <span>זמן: <strong class="text-espresso">${escapeHtml(task.time || 'טרם נקבע')}</strong></span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs text-espresso-muted">
+              <div>
+                מזמין/ה: <strong class="text-espresso">${escapeHtml(task.requester || state.activeUser)}</strong>
+                ${isMine ? '<span class="text-crimson font-bold"> (שלך)</span>' : ''}
+              </div>
+              ${!isPreview && appsCount > 0 ? `<span class="text-crimson font-bold">${appsCount} הצעות ביצוע</span>` : ''}
+            </div>
+
+            ${isPreview
+              ? `<div class="text-center py-2 rounded-lg bg-cream-deep border border-espresso text-xs font-bold text-espresso-muted">תצוגה מקדימה</div>`
+              : `<div class="grid grid-cols-2 gap-2">
+                   <button onclick="openAiGuideForTask('${escapeHtml(task.id)}')"
+                     class="py-2 px-2 rounded-lg border-2 border-crimson bg-cream-blush hover:bg-crimson hover:text-cream-card text-crimson text-xs font-bold transition-colors shadow-vintage-sm">
+                     ✦ לחסוך ₪${escapeHtml(task.budget)}?
+                   </button>
+                   <button onclick="openTaskModal('${escapeHtml(task.id)}')"
+                     class="py-2 px-2 rounded-lg border-2 border-espresso bg-cream-card hover:bg-crimson hover:text-cream-card text-xs font-bold transition-colors shadow-vintage-sm">
+                     ${isMine ? 'ניהול הצעות' : 'פרטים והגשה'}
+                   </button>
+                 </div>`
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHome() {
+      const openCount = state.tasks.filter(t => t.status === 'open').length;
+      document.getElementById('statOpenTasks').textContent = openCount;
+      document.getElementById('statTotalApps').textContent = state.applications.length;
+
+      const grid = document.getElementById('categoriesGrid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const count = state.tasks.filter(t => t.category === cat.name && t.status === 'open').length;
+        return `
+          <button onclick="filterByCategory('${escapeHtml(cat.name)}')"
+            class="vintage-card rounded-2xl p-4 sm:p-5 text-right flex flex-col justify-between group w-full">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="font-serif font-black text-2xl text-crimson border-b-2 border-crimson leading-none pb-0.5">${cat.code}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-cream-deep border border-espresso text-espresso">
+                  ${count} פתוחות
+                </span>
+              </div>
+              <h3 class="font-serif font-black text-xl text-espresso group-hover:text-crimson transition-colors">${escapeHtml(cat.name)}</h3>
+              <p class="text-xs sm:text-sm text-espresso-muted mt-1 leading-relaxed">${escapeHtml(cat.desc)}</p>
+            </div>
+            <div class="mt-3.5 pt-2 ticket-divider text-xs font-bold text-crimson flex items-center justify-between">
+              <span>למשימות בקטגוריה</span>
+              <span>←</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterByCategory(catName) {
+      document.getElementById('filterCategory').value = catName;
+      navigate('board');
+    }
+
+    function renderBoard() {
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+      const area = document.getElementById('filterArea').value;
+      const maxBudgetRaw = document.getElementById('filterBudget').value;
+      const maxBudget = maxBudgetRaw ? Number(maxBudgetRaw) : null;
+
+      document.getElementById('activeUserLabel').textContent = state.activeUser;
+
+      const filtered = state.tasks.filter(t => {
+        if (cat && t.category !== cat) return false;
+        if (area && t.area !== area) return false;
+        if (maxBudget !== null && !Number.isNaN(maxBudget) && maxBudget > 0 && Number(t.budget) > maxBudget) return false;
+        if (q) {
+          const hay = `${t.title} ${t.description} ${t.category} ${t.area} ${t.requester}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('boardCount').textContent = `מציג ${filtered.length} מתוך ${state.tasks.length} משימות`;
+
+      const grid = document.getElementById('tasksGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full vintage-card-dark rounded-2xl p-8 text-center">
+            <div class="font-serif font-black text-2xl text-espresso mb-2">לא נמצאו משימות תואמות</div>
+            <p class="text-sm text-espresso-muted mb-4">נסו להרחיב את הסינון או לפרסם משימה חדשה.</p>
+            <button onclick="clearFilters()" class="vintage-btn-secondary px-4 py-2 rounded-xl text-sm font-bold">
+              נקה את כל המסננים
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => buildTaskCardHtml(t)).join('');
+    }
+
+    function clearFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterCategory').value = '';
+      document.getElementById('filterArea').value = '';
+      document.getElementById('filterBudget').value = '';
+      renderBoard();
+    }
+
+    function renderLivePreview() {
+      const previewTask = {
+        id: 'preview',
+        title: document.getElementById('taskTitle').value.trim(),
+        category: document.getElementById('taskCategory').value,
+        area: document.getElementById('taskArea').value,
+        time: document.getElementById('taskTime').value.trim(),
+        budget: document.getElementById('taskBudget').value || '0',
+        description: document.getElementById('taskDesc').value.trim(),
+        requester: state.activeUser,
+        status: 'open'
+      };
+      document.getElementById('livePreviewContainer').innerHTML = buildTaskCardHtml(previewTask, true);
+    }
+
+    function openTaskModal(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      const isMine = task.requester === state.activeUser;
+      const apps = state.applications.filter(a => a.taskId === task.id);
+      const myApp = apps.find(a => a.applicant === state.activeUser);
+
+      let actionSection = '';
+      if (isMine) {
+        actionSection = `
+          <div class="mt-5 pt-4 ticket-divider">
+            <h3 class="font-serif font-bold text-xl text-espresso mb-3">הצעות ביצוע שהתקבלו (${apps.length})</h3>
+            ${apps.length === 0
+              ? `<div class="p-4 rounded-xl bg-cream border border-dashed border-espresso/40 text-sm text-espresso-muted text-center">עדיין לא התקבלו הצעות ביצוע למשימה זו.</div>`
+              : `<div class="space-y-3">
+                  ${apps.map(a => `
+                    <div class="p-4 rounded-xl bg-cream border-2 border-espresso flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <strong class="text-espresso">${escapeHtml(a.applicant)}</strong>
+                          <span class="text-xs px-2 py-0.5 rounded-full font-bold ${
+                            a.status === 'accepted'
+                              ? 'bg-crimson text-cream-card'
+                              : a.status === 'rejected'
+                              ? 'bg-espresso/15 text-espresso-muted'
+                              : 'bg-cream-blush text-crimson border border-crimson/40'
+                          }">
+                            ${a.status === 'accepted' ? 'אושר' : a.status === 'rejected' ? 'נדחה' : 'ממתין לאישור'}
+                          </span>
+                        </div>
+                        <p class="text-sm text-espresso-muted mt-1">${escapeHtml(a.note)}</p>
+                      </div>
+                      ${a.status === 'pending' && task.status === 'open' ? `
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button onclick="decideApplication('${escapeHtml(task.id)}', '${escapeHtml(a.id)}', 'accepted')"
+                            class="px-4 py-2 rounded-lg bg-crimson text-cream-card border-2 border-espresso text-xs font-bold hover:bg-crimson-bright">
+                            אשר מבצע
+                          </button>
+                          <button onclick="decideApplication('${escapeHtml(task.id)}', '${escapeHtml(a.id)}', 'rejected')"
+                            class="px-4 py-2 rounded-lg bg-cream-card text-espresso border-2 border-espresso text-xs font-bold hover:bg-cream-blush">
+                            דחה
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        `;
+      } else if (myApp) {
+        actionSection = `
+          <div class="mt-5 pt-4 ticket-divider">
+            <div class="p-4 rounded-xl bg-cream-blush border-2 border-crimson text-sm">
+              <div class="font-bold text-crimson mb-1">הגשת הצעת ביצוע למשימה זו!</div>
+              <div class="text-espresso-muted">ההודעה שלך: "${escapeHtml(myApp.note)}"</div>
+              <div class="mt-2 font-bold text-espresso">
+                סטטוס: ${myApp.status === 'accepted' ? 'אושרת לביצוע המשימה 🎉' : myApp.status === 'rejected' ? 'ההצעה לא אושרה' : 'ממתין לאישור המזמין/ה'}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (task.status === 'open') {
+        actionSection = `
+          <form id="applyForm" class="mt-5 pt-4 ticket-divider space-y-3">
+            <h3 class="font-serif font-bold text-xl text-espresso">הגש הצעת ביצוע</h3>
+            <p class="text-xs text-espresso-muted">ההצעה תישלח בשם <strong>${escapeHtml(state.activeUser)}</strong> אל ${escapeHtml(task.requester)}.</p>
+            <textarea id="applyNote" required rows="3"
+              placeholder="מתי נוח לך לבצע, האם יש לך כלים מתאימים וניסיון רלוונטי..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border-2 border-espresso text-sm focus:outline-none focus:border-crimson resize-none"></textarea>
+            <button type="submit" class="w-full sm:w-auto vintage-btn-primary px-6 py-3 rounded-xl text-sm font-bold">
+              שלח הצעת ביצוע
+            </button>
+          </form>
+        `;
+      } else {
+        actionSection = `
+          <div class="mt-5 pt-4 ticket-divider text-sm font-bold text-espresso-muted">
+            משימה זו כבר סגורה להצעות חדשות.
+          </div>
+        `;
+      }
+
+      const content = document.getElementById('taskModalContent');
+      content.innerHTML = `
+        <div class="w-10 h-1.5 rounded-full bg-espresso/25 mx-auto mb-3 sm:hidden"></div>
+        <button onclick="closeTaskModal()" aria-label="סגור"
+          class="absolute top-4 left-4 w-9 h-9 rounded-lg bg-cream-deep border-2 border-espresso font-bold text-espresso hover:bg-crimson hover:text-cream-card transition-colors">
+          ✕
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2 mb-3 pl-10">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cream-blush text-crimson border border-crimson/40">
+            ${escapeHtml(task.category)}
+          </span>
+          ${statusBadgeHtml(task.status)}
+          <span class="px-3 py-1 rounded-lg bg-crimson text-cream-card border-2 border-espresso font-serif font-black text-base">
+            ₪${escapeHtml(task.budget)}
+          </span>
+        </div>
+
+        <h2 class="font-serif font-black text-2xl sm:text-3xl text-espresso leading-tight">${escapeHtml(task.title)}</h2>
+        <p class="mt-3 text-sm sm:text-base text-espresso-muted leading-relaxed">${escapeHtml(task.description)}</p>
+
+        <div class="mt-4 grid grid-cols-3 gap-2 text-xs sm:text-sm">
+          <div class="p-2.5 rounded-xl bg-cream-deep border border-espresso/40">
+            <div class="text-espresso-muted text-[11px]">מזמין/ה</div>
+            <div class="font-bold text-espresso mt-0.5 truncate">${escapeHtml(task.requester)}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-cream-deep border border-espresso/40">
+            <div class="text-espresso-muted text-[11px]">אזור</div>
+            <div class="font-bold text-espresso mt-0.5 truncate">${escapeHtml(task.area)}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-cream-deep border border-espresso/40">
+            <div class="text-espresso-muted text-[11px]">דדליין</div>
+            <div class="font-bold text-espresso mt-0.5 truncate">${escapeHtml(task.time)}</div>
+          </div>
+        </div>
+
+        <!-- AI DIY Button inside Task Modal -->
+        <div class="mt-4">
+          <button onclick="openAiGuideForTask('${escapeHtml(task.id)}')"
+            class="w-full py-2.5 px-4 rounded-xl bg-cream-blush border-2 border-crimson text-crimson hover:bg-crimson hover:text-cream-card font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-vintage-sm">
+            <span>✦</span>
+            <span>איך לבצע לבד ולחסוך ₪${escapeHtml(task.budget)}? (מדריך AI)</span>
+          </button>
+        </div>
+
+        ${actionSection}
+      `;
+
+      const applyForm = document.getElementById('applyForm');
+      if (applyForm) {
+        applyForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const note = document.getElementById('applyNote').value.trim();
+          if (!note) return;
+          state.applications.push({
+            id: 'a-' + Date.now(),
+            taskId: task.id,
+            applicant: state.activeUser,
+            note,
+            status: 'pending',
+            createdAt: 'עכשיו'
+          });
+          saveState();
+          renderBoard();
+          openTaskModal(task.id);
+          showToast('הצעת הביצוע נשלחה בהצלחה!');
+        });
+      }
+
+      const modal = document.getElementById('taskModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTaskModal() {
+      const modal = document.getElementById('taskModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function decideApplication(taskId, appId, decision) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      state.applications.forEach(a => {
+        if (a.taskId === taskId) {
+          if (a.id === appId) {
+            a.status = decision;
+          } else if (decision === 'accepted' && a.status === 'pending') {
+            a.status = 'rejected';
+          }
+        }
+      });
+
+      if (decision === 'accepted') {
+        task.status = 'assigned';
+        showToast('המבצע/ת אושר/ה — המשימה עברה ל"בביצוע"');
+      } else {
+        showToast('ההצעה נדחתה.');
+      }
+
+      saveState();
+      renderBoard();
+      openTaskModal(taskId);
+    }
+
+    // Event Bindings
+    document.getElementById('brandBtn').addEventListener('click', () => navigate('home'));
+
+    document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.nav));
+    });
+
+    const userSwitcher = document.getElementById('userSwitcher');
+    userSwitcher.value = state.activeUser;
+    userSwitcher.addEventListener('change', (e) => {
+      state.activeUser = e.target.value;
+      saveState();
+      if (currentView === 'board') renderBoard();
+      if (currentView === 'post') renderLivePreview();
+      showToast(`פרופיל פעיל: ${state.activeUser}`);
+    });
+
+    ['filterSearch', 'filterCategory', 'filterArea', 'filterBudget'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderBoard);
+      document.getElementById(id).addEventListener('change', renderBoard);
+    });
+    document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
+
+    ['taskTitle', 'taskCategory', 'taskArea', 'taskTime', 'taskBudget', 'taskDesc'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderLivePreview);
+      document.getElementById(id).addEventListener('change', renderLivePreview);
+    });
+
+    document.getElementById('postTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newTask = {
+        id: 't-' + Date.now(),
+        title: document.getElementById('taskTitle').value.trim(),
+        category: document.getElementById('taskCategory').value,
+        area: document.getElementById('taskArea').value,
+        time: document.getElementById('taskTime').value.trim(),
+        budget: Number(document.getElementById('taskBudget').value) || 50,
+        description: document.getElementById('taskDesc').value.trim(),
+        requester: state.activeUser,
+        status: 'open',
+        createdAt: 'ממש עכשיו'
+      };
+      state.tasks.unshift(newTask);
+      saveState();
+      e.target.reset();
+      document.getElementById('taskBudget').value = 120;
+      showToast('המשימה פורסמה בהצלחה ללוח!');
+      navigate('board');
+    });
+
+    document.getElementById('taskModal').addEventListener('click', (e) => {
+      if (e.target.id === 'taskModal') closeTaskModal();
+    });
+
+    document.getElementById('aiModal').addEventListener('click', (e) => {
+      if (e.target.id === 'aiModal') closeAiModal();
+    });
+
+    // ==================== AI DIY SAVER MODULE ====================
+
+    function fillAiExample(title, category, budget) {
+      document.getElementById('aiTaskTitle').value = title;
+      document.getElementById('aiTaskCategory').value = category;
+      document.getElementById('aiTaskBudget').value = budget;
+      document.getElementById('aiTaskDesc').value = '';
+    }
+
+    function closeAiModal() {
+      const modal = document.getElementById('aiModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function buildSmartFallbackGuide(task, reason = '') {
+      const budget = Number(task.budget) || 120;
+      const cat = task.category || 'הרכבה פשוטה';
+
+      const templates = {
+        'הרכבה פשוטה': {
+          difficulty: 'קל עד בינוני',
+          estimatedTime: '45–75 דקות',
+          tools: ['מברג פיליפס או מברגה חשמלית', 'מטר ופלס קטן', 'פטיש גומי או פטיש קטן', 'סכין יפנית לפתיחת אריזות'],
+          steps: [
+            'פנו משטח עבודה נקי ומואר, הוציאו את כל החלקים והברגים וסדרו אותם בקבוצות לפי גודל.',
+            'קראו את דף ההוראות פעם אחת מההתחלה עד הסוף לפני שמתחילים להבריג.',
+            'חברו קודם את המסגרת החיצונית בצורה רופפת כדי לוודא שכל החלקים יושבים ישר.',
+            'בדקו זוויות ויישור, חזקו את כל הברגים בהדרגה (בלי להדק יתר על המידה בעץ סיבית).',
+            'הציבו את הרהיט במקומו ובדקו יציבות; בפריט גבוה חברו קיבוע לקיר.'
+          ],
+          safetyTip: 'אם מדובר בקידוח ליד נקודות חשמל/מים, או תליית משקל כבד על קיר גבס ללא עוגנים מתאימים — עדיף להזמין איש מקצוע.'
+        },
+        'עזרה דיגיטלית': {
+          difficulty: 'קל',
+          estimatedTime: '20–40 דקות',
+          tools: ['מכשיר מחובר לאינטרנט', 'סיסמת ה-Wi-Fi הביתית', 'כבל USB או חשמל מתאים', 'שמירת סיסמאות מסודרת'],
+          steps: [
+            'בצעו הפעלה מחדש (Restart) לכל המכשירים המעורבים — זה פותר את רוב התקלות הראשוניות.',
+            'ודאו שכל המכשירים מחוברים לאותה רשת Wi-Fi (שימו לב להבדל בין 2.4GHz ל-5GHz).',
+            'הורידו את האפליקציה הרשמית של היצרן או את עדכון המערכת האחרון.',
+            'עקבו אחרי אשף ההגדרה שלב אחר שלב ובצעו בדיקת תקינות קצרה.',
+            'שמרו את שם המשתמש והסיסמה במקום מאובטח לפעם הבאה.'
+          ],
+          safetyTip: 'אל תשתפו קודים חד-פעמיים, סיסמאות בנק או גישה מרחוק עם גורם לא מוכר.'
+        },
+        'סידור וארגון': {
+          difficulty: 'קל (דורש סבלנות)',
+          estimatedTime: '60–120 דקות',
+          tools: ['שקיות אשפה חזקות', 'קופסאות או סלסילות מיון', 'מדבקות וטוש לסימון', 'מטלית לניקוי מהיר'],
+          steps: [
+            'הגדירו אזור אחד קטן להתחלה כדי להתקדם במהירות.',
+            'רוקנו את הכל וחלקו ל-3 ערימות: לשמור, למסור, ולזרוק.',
+            'נקו את המדפים לפני החזרת הפריטים.',
+            'סדרו לפי תדירות שימוש בגובה העיניים והידיים.',
+            'סמנו קופסאות עונתיות במדבקה ברורה.'
+          ],
+          safetyTip: 'בהרמת ארגזים כבדים מאזור גבוה — השתמשו בסולם יציב ושמרו על גב ישר.'
+        },
+        'סידורים ומשלוחים': {
+          difficulty: 'קל',
+          estimatedTime: '30–60 דקות',
+          tools: ['תיק בד גדול או עגלה', 'קוד איסוף / מספר מעקב', 'תעודה מזהה', 'בקבוק מים'],
+          steps: [
+            'בדקו מראש את שעות הפתיחה המדויקות של נקודת האיסוף.',
+            'אחדו את הסידורים במסלול קצר לפי קרבה גאוגרפית.',
+            'שמרו את כל קודי האיסוף וההזמנות במקום זמין בנייד.',
+            'שמרו קבלות ואישורי מסירה עד וידוא תקינות הפריטים.',
+            'במשלוח כבד במיוחד — בדקו עלות שליח מהיר כדי לחסוך זמן ומאמץ.'
+          ],
+          safetyTip: 'למשימות הכרוכות בהרמת משקל כבד במדרגות או נסיעה ארוכה — תשלום למבצע משתלם יותר.'
+        }
+      };
+
+      const tpl = templates[cat] || templates['הרכבה פשוטה'];
+      return {
+        source: 'local',
+        fallbackReason: reason,
+        savings: `כ-₪${budget}`,
+        difficulty: tpl.difficulty,
+        estimatedTime: tpl.estimatedTime,
+        tools: tpl.tools,
+        steps: tpl.steps,
+        safetyTip: tpl.safetyTip
+      };
+    }
+
+    async function fetchAiDiyGuide(task) {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        return buildSmartFallbackGuide(task, 'לא הוזן מפתח API בהגדרות');
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = `אתה מומחה ישראלי מעשי ל"עשה זאת בעצמך" (DIY) שעוזר לאנשים לבצע משימות יומיומיות לבד ולחסוך כסף.
+משימה: ${task.title}
+קטגוריה: ${task.category}
+תקציב משוער לחיסכון: ₪${task.budget}
+תיאור נוסף: ${task.description || 'אין פרטים נוספים'}
+
+החזר תשובה בעברית ברורה, פשוטה ומעשית במבנה JSON בלבד.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              savings: { type: "STRING" },
+              difficulty: { type: "STRING" },
+              estimatedTime: { type: "STRING" },
+              tools: { type: "ARRAY", items: { type: "STRING" } },
+              steps: { type: "ARRAY", items: { type: "STRING" } },
+              safetyTip: { type: "STRING" }
+            },
+            required: ["savings", "difficulty", "estimatedTime", "tools", "steps", "safetyTip"]
+          }
+        }
+      };
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty AI response');
+        const parsed = JSON.parse(rawText);
+        return { ...parsed, source: 'gemini' };
+      } catch (err) {
+        return buildSmartFallbackGuide(task, `שגיאת התחברות ל-API (${err.message})`);
+      }
+    }
+
+    function renderAiGuideHtml(task, guide) {
+      return `
+        <div class="space-y-4 sm:space-y-5">
+          <div class="pl-10">
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-crimson text-cream-card border border-espresso">
+                ✦ מדריך AI לביצוע עצמי
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-espresso ${
+                guide.source === 'gemini'
+                  ? 'bg-green-100 text-green-900'
+                  : 'bg-cream-deep text-espresso-muted'
+              }">
+                ${guide.source === 'gemini' ? 'מחובר ל-Gemini AI' : 'מצב גיבוי חכם מקומי'}
+              </span>
+            </div>
+            ${guide.fallbackReason ? `<div class="text-[11px] text-espresso-muted mb-1">סיבת גיבוי: ${escapeHtml(guide.fallbackReason)}</div>` : ''}
+            <h2 class="font-serif font-black text-2xl sm:text-3xl text-espresso leading-tight">
+              ${escapeHtml(task.title)}
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="p-2.5 sm:p-3.5 rounded-xl bg-crimson text-cream-card border-2 border-espresso shadow-vintage-sm text-center">
+              <div class="text-[11px] text-cream-blush font-medium">חיסכון משוער</div>
+              <div class="font-serif font-black text-xl sm:text-2xl mt-0.5">${escapeHtml(guide.savings)}</div>
+            </div>
+            <div class="p-2.5 sm:p-3.5 rounded-xl bg-cream-deep border-2 border-espresso text-center">
+              <div class="text-[11px] text-espresso-muted font-bold">רמת קושי</div>
+              <div class="font-bold text-espresso text-xs sm:text-base mt-1">${escapeHtml(guide.difficulty)}</div>
+            </div>
+            <div class="p-2.5 sm:p-3.5 rounded-xl bg-cream-deep border-2 border-espresso text-center">
+              <div class="text-[11px] text-espresso-muted font-bold">זמן משוער</div>
+              <div class="font-bold text-espresso text-xs sm:text-base mt-1">${escapeHtml(guide.estimatedTime)}</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-cream border-2 border-espresso">
+            <h3 class="font-serif font-bold text-lg text-espresso mb-2">כלים וחומרים נדרשים</h3>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-espresso">
+              ${(guide.tools || []).map(tool => `
+                <li class="flex items-start gap-2">
+                  <span class="text-crimson font-black leading-tight">✓</span>
+                  <span>${escapeHtml(tool)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-serif font-bold text-xl text-espresso">שלבי הביצוע (צעד אחר צעד)</h3>
+            <ol class="space-y-2">
+              ${(guide.steps || []).map((step, idx) => `
+                <li class="flex items-start gap-3 p-3 rounded-xl bg-cream-card border-2 border-espresso/80">
+                  <span class="w-7 h-7 rounded-lg bg-crimson text-cream-card border border-espresso font-serif font-black text-sm flex items-center justify-center shrink-0">
+                    ${idx + 1}
+                  </span>
+                  <span class="text-sm text-espresso leading-relaxed pt-0.5">${escapeHtml(step)}</span>
+                </li>
+              `).join('')}
+            </ol>
+          </div>
+
+          <div class="p-4 rounded-xl bg-cream-blush border-2 border-crimson">
+            <div class="font-bold text-crimson text-sm mb-1">⚠ טיפ זהב ובטיחות</div>
+            <p class="text-sm text-espresso leading-relaxed">${escapeHtml(guide.safetyTip)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAiLoadingHtml(title) {
+      return `
+        <div class="py-10 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-full border-4 border-cream-blush border-t-crimson animate-spin"></div>
+          <div class="font-serif font-black text-xl text-espresso">מכין עבורך מדריך לחיסכון...</div>
+          <p class="text-sm text-espresso-muted">מנתח איך לבצע לבד את "${escapeHtml(title)}"</p>
+        </div>
+      `;
+    }
+
+    async function showAiModalForTask(taskObj) {
+      const modal = document.getElementById('aiModal');
+      const content = document.getElementById('aiModalContent');
+      content.innerHTML = renderAiLoadingHtml(taskObj.title);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const guide = await fetchAiDiyGuide(taskObj);
+      content.innerHTML = renderAiGuideHtml(taskObj, guide);
+    }
+
+    function openAiGuideForTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      showAiModalForTask(task);
+    }
+
+    document.getElementById('postAskAiBtn').addEventListener('click', () => {
+      const title = document.getElementById('taskTitle').value.trim();
+      const category = document.getElementById('taskCategory').value;
+      const budget = document.getElementById('taskBudget').value || 120;
+      const description = document.getElementById('taskDesc').value.trim();
+
+      if (!title) {
+        showToast('כתבו קודם כותרת קצרה למשימה כדי שה-AI יוכל להסביר');
+        document.getElementById('taskTitle').focus();
+        return;
+      }
+
+      showAiModalForTask({ title, category, budget, description });
+    });
+
+    document.getElementById('aiStandaloneForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const taskObj = {
+        title: document.getElementById('aiTaskTitle').value.trim(),
+        category: document.getElementById('aiTaskCategory').value,
+        budget: document.getElementById('aiTaskBudget').value || 150,
+        description: document.getElementById('aiTaskDesc').value.trim()
+      };
+      if (!taskObj.title) return;
+
+      const out = document.getElementById('aiStandaloneResult');
+      out.innerHTML = `<div class="vintage-card-dark rounded-2xl p-6">${renderAiLoadingHtml(taskObj.title)}</div>`;
+      const guide = await fetchAiDiyGuide(taskObj);
+      out.innerHTML = `<div class="vintage-card-dark rounded-2xl p-4 sm:p-7 animate-sheet">${renderAiGuideHtml(taskObj, guide)}</div>`;
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = {
+        activeUser: 'עלמה',
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        applications: JSON.parse(JSON.stringify(DEFAULT_APPLICATIONS))
+      };
+      userSwitcher.value = state.activeUser;
+      saveState();
+      renderHome();
+      renderBoard();
+      renderLivePreview();
+      showToast('נתוני הדמו אופסו בהצלחה.');
+    });
+
+    // Init
+    updateApiStatusUi();
+    navigate('home');
+  </script>
+</body>
+</html>
